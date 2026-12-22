@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1914" />
+  <meta name="description" content="منصة تطبيقات الدراسة السحابية من حازم ستور لطلاب البكالوريا والصف التاسع — تعمل مباشرة من المتصفح مع مزامنة سحابية تلقائية." />
+  <meta property="og:title" content="تطبيقات الدراسة السحابية — حازم ستور" />
+  <meta property="og:description" content="نظّم ساعات دراستك وأهدافك اليومية مباشرة من المتصفح بدون تثبيت (بكالوريا علمي/أدبي + الصف التاسع)." />
+  <title>تطبيقات الدراسة السحابية — حازم ستور</title>
+  <link rel="icon" type="image/svg+xml" href="./bac/icon.svg" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      background: #0b1914;
+      color: #eef7f3;
+      font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums; }
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 22px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 8px;
+    }
+    .logo-box {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: rgba(52, 211, 153, 0.13);
+      border: 1.5px solid rgba(52, 211, 153, 0.36);
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.13);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      color: #34d399;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #eef7f3;
+    }
+    .sub {
+      font-size: 0.86rem;
+      color: #a8c7ba;
+      font-weight: 600;
+      max-width: 390px;
+    }
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .app-card {
+      background: linear-gradient(145deg, rgba(52, 211, 153, 0.11) 0%, #12261f 70%);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .app-card:active { transform: scale(0.985); }
+    .app-card:hover { border-color: #34d399; }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #173128;
+      border: 1px solid #2a5445;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 800; color: #eef7f3; }
+    .card-tag { font-size: 0.74rem; font-weight: 700; color: #769b8c; }
+    .ver {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #173128;
+      border: 1px solid #2a5445;
+      color: #34d399;
+      direction: ltr;
+    }
+    .card-desc { font-size: 0.82rem; font-weight: 600; color: #a8c7ba; }
+    .open-btn {
+      width: 100%;
+      background: #22c55e;
+      color: #052012;
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-align: center;
+      display: block;
+    }
+    .features-box {
+      background: #12261f;
+      border: 1px solid #1e3d32;
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .feat-title { font-size: 0.82rem; font-weight: 800; color: #34d399; }
+    .feat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #a8c7ba;
+    }
+    .footer {
+      border-top: 1px solid #1e3d32;
+      padding-top: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #769b8c;
+    }
+    .footer-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .wa-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.13);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      color: #34d399;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="logo-box" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <polyline points="9 10 11 12 15 8"/>
+        </svg>
+      </div>
+      <span class="pill">إهداء من حازم ستور • النسخة السحابية</span>
+      <h1>اختر تطبيقك الدراسي</h1>
+      <p class="sub">
+        اعمل مباشرة من المتصفح دون الحاجة للتثبيت (أندرويد، آيفون، كمبيوتر) مع حفظ سحابي تلقائي لساعاتك وأهدافك.
+      </p>
+    </header>
+
+    <main class="cards">
+      <a class="app-card" href="./bac/">
+        <div class="card-top">
+          <div class="card-head-left">
+            <div class="card-icon" aria-hidden="true">🎓</div>
+            <div>
+              <div class="card-title">هل أنت راضٍ عن دراستك؟</div>
+              <div class="card-tag">الشهادة الثانوية — علمي وأدبي</div>
+            </div>
+          </div>
+          <span class="ver">v4.1</span>
+        </div>
+        <p class="card-desc">
+          تتبّع ساعات الدراسة الفعلية والاستراحات، خطة الغد، نسب الإنجاز، العدّاد التنازلي للامتحان، ورادار تراجع الوتيرة.
+        </p>
+        <span class="open-btn">فتح تطبيق البكالوريا ←</span>
+      </a>
+
+      <a class="app-card" href="./dirasati/">
+        <div class="card-top">
+          <div class="card-head-left">
+            <div class="card-icon" aria-hidden="true">📘</div>
+            <div>
+              <div class="card-title">دراستي</div>
+              <div class="card-tag">شهادة التعليم الأساسي — الصف التاسع</div>
+            </div>
+          </div>
+          <span class="ver">v2.1</span>
+        </div>
+        <p class="card-desc">
+          تنظيم مواد الصف التاسع التسع، تسجيل جلسات الدراسة، سلسلة الالتزام اليومية، والمخطط الأسبوعي الكامل.
+        </p>
+        <span class="open-btn">فتح تطبيق دراستي ←</span>
+      </a>
+
+      <div class="features-box">
+        <div class="feat-title">☁️ ميزة الحساب السحابي المشترك</div>
+        <ul class="feat-list">
+          <li>• اربط حسابك برقم هاتفك ورمز سري بسيط ليبقى جدولك متزامناً بين المتصفح وتطبيق الأندرويد.</li>
+          <li>• يمكنك إضافة الصفحة إلى الشاشة الرئيسية لهاتفك لتعمل كتطبيق كامل بملء الشاشة.</li>
+        </ul>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div>جميع الحقوق محفوظة لـ حازم ستور ©</div>
+      <div class="footer-links">
+        <a href="tel:+963993369150" class="phone-ltr" style="color:#34d399;">+963993369150</a>
+        <a href="https://wa.me/963993369150" target="_blank" rel="noopener noreferrer" class="wa-pill">تواصل عبر واتساب</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
