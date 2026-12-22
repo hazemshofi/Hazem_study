@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark-green">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1914" />
+  <title id="docTitle">هل أنت راضٍ عن دراستك؟</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="هل أنت راضٍ عن دراستك؟" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./themes.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Floating Motivational Toast -->
+    <div class="motive-toast" id="motiveToast" role="status" aria-live="polite">
+      <div class="motive-icon" id="motiveIcon" aria-hidden="true">✨</div>
+      <div class="motive-content">
+        <span class="motive-tag" id="motiveTag">تشجيع</span>
+        <div class="motive-msg" id="motiveMsg"></div>
+      </div>
+      <button type="button" class="modal-close-btn" id="closeMotiveBtn" aria-label="إغلاق">✕</button>
+    </div>
+
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <polyline points="9 10 11 12 15 8"/>
+          </svg>
+        </div>
+        <h1 class="app-title" id="appHeaderTitle">هل أنت راضٍ عن دراستك؟</h1>
+        <span class="version-pill" id="appVersionBadge"></span>
+      </div>
+
+      <div class="theme-menu-wrap">
+        <button type="button" class="theme-btn" id="themeToggleBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="theme-swatch" id="currentThemeSwatch"></span>
+          <span id="currentThemeLabel">أخضر غامق</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+
+        <div class="theme-dropdown" id="themeDropdown" role="menu"></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: اليوم -->
+      <section class="tab-panel active" id="tab-today">
+        <div id="firebaseAnnWrap" style="display:none;"></div>
+        <div id="todayDeclineAlertWrap" style="display:none;"></div>
+
+        <div class="daily-quote-bar" aria-label="همّة اليوم">
+          <div class="quote-badge-icon" aria-hidden="true">✨</div>
+          <div class="quote-body">
+            <div class="quote-label-row">
+              <span class="quote-label" id="dailyQuoteLabel">همّة اليوم</span>
+              <button type="button" class="nick-edit-btn" id="editNicknameBtn" title="تغيير الاسم">+ اسمك</button>
+            </div>
+            <p class="quote-text" id="dailyQuoteText"></p>
+          </div>
+          <button type="button" class="quote-refresh-btn" id="refreshQuoteBtn" title="عبارة تحفيزية أخرى" aria-label="تحديث العبارة التحفيزية">↻</button>
+        </div>
+
+        <!-- Hybrid Cloud Account & Sync Bar -->
+        <div class="cloud-bar" id="cloudAccountBar" aria-label="الحساب السحابي والمزامنة"></div>
+
+        <!-- Phase 3.1: Study Streak Strip -->
+        <div class="streak-bar" id="todayStreakBar" aria-label="سلسلة الالتزام"></div>
+
+        <!-- Phase 3.2: Exam Countdown Strip -->
+        <div class="exam-bar" id="examCountdownBar" aria-label="العدّاد التنازلي للامتحان"></div>
+
+        <!-- Phase 3.3: Branch Switcher (Baccalaureate Scientific / Literary Only) -->
+        <div class="branch-bar" id="branchSwitcherBar" style="display:none;" aria-label="اختيار الفرع الدراسي"></div>
+
+        <div class="date-bar">
+          <button type="button" class="icon-nav-btn" id="prevDayBtn" aria-label="اليوم السابق" title="اليوم السابق">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+
+          <div class="date-center">
+            <div class="date-main" id="selectedDateLabel"></div>
+            <button type="button" class="date-today-pill" id="jumpTodayBtn" style="display:none;">العودة إلى اليوم</button>
+          </div>
+
+          <button type="button" class="icon-nav-btn" id="nextDayBtn" aria-label="اليوم التالي" title="اليوم التالي">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box highlight">
+            <div class="stat-val" id="statActual">0 د</div>
+            <div class="stat-lbl">الدراسة الفعلية</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statSpan">0 د</div>
+            <div class="stat-lbl">إجمالي اليوم</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statBreaks">0 د</div>
+            <div class="stat-lbl">الاستراحات</div>
+          </div>
+        </div>
+
+        <!-- Study Time Logger -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">توقيت الدراسة</h2>
+            <span class="card-meta" id="loggerStatusMeta">لم تبدأ بعد</span>
+          </div>
+
+          <div class="segment-toggle" role="tablist" aria-label="طريقة تسجيل الوقت">
+            <button type="button" class="seg-btn active" id="modeAutoBtn" data-time-mode="auto">وقت الهاتف (تلقائي)</button>
+            <button type="button" class="seg-btn" id="modeManualBtn" data-time-mode="manual">تحديد وقت يدوي</button>
+          </div>
+
+          <div id="loggerControlsContainer"></div>
+          <div id="timelineContainer"></div>
+        </div>
+
+        <!-- Today Goals with Percentages -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">أهداف اليوم</h2>
+            <span class="card-meta" id="todayGoalsCounter">0 / 0 • 0%</span>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-full" id="toggleTodayGoalFormBtn">
+            + إضافة هدف لليوم
+          </button>
+
+          <div class="goal-form-box" id="todayGoalForm" style="display:none;">
+            <div class="segment-toggle">
+              <button type="button" class="seg-btn active" data-today-type="subject">هدف لمادة</button>
+              <button type="button" class="seg-btn" data-today-type="general">هدف خارج المادة</button>
+            </div>
+
+            <div id="todaySubjectsPickerWrap">
+              <div class="field-label" style="margin-bottom:6px;">اختر المادة أولاً:</div>
+              <div class="subjects-grid" id="todaySubjectsGrid"></div>
+            </div>
+
+            <input type="text" class="text-input" id="todayGoalInput" placeholder="اكتب ماذا ستنجز في هذه المادة..." />
+
+            <div class="btn-row-2">
+              <button type="button" class="btn btn-primary" id="saveTodayGoalBtn">إضافة الهدف</button>
+              <button type="button" class="btn btn-secondary" id="cancelTodayGoalBtn">إلغاء</button>
+            </div>
+          </div>
+
+          <div id="todayDailyProgressWrap"></div>
+          <div id="todayGoalsList"></div>
+        </div>
+
+        <!-- End-of-Day Verdict & Notes -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">في نهاية يومك، هل أنت راضٍ؟</h2>
+          </div>
+
+          <div class="verdict-row">
+            <button type="button" class="verdict-btn" id="verdictSuccessBtn">نجحت ✓</button>
+            <button type="button" class="verdict-btn" id="verdictFailBtn">لم أنجح ✕</button>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-full share-trigger-btn" id="openShareTodayBtn">
+            📤 مشاركة بطاقة إنجاز اليوم
+          </button>
+
+          <div class="time-field-group" style="margin-top:2px;">
+            <div class="card-head">
+              <label class="field-label" for="dailyNotesInput">ملاحظات اليوم</label>
+              <span class="card-meta" id="notesSavedMeta"></span>
+            </div>
+            <textarea class="notes-textarea" id="dailyNotesInput" placeholder="اكتب ملاحظاتك عن دراستك اليوم، ما أعاقك أو ما أسعدك..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: خطة الغد -->
+      <section class="tab-panel" id="tab-tomorrow">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">خطة الغد</h2>
+            <span class="card-meta" id="tomorrowDateLabel"></span>
+          </div>
+          <p class="modal-desc" style="font-size:0.82rem;">
+            حدّد قبل نومك ما تريد إنجازه غداً، وستظهر قائمتك تلقائياً في صفحة "اليوم" صباح الغد.
+          </p>
+
+          <div class="goal-form-box">
+            <div class="segment-toggle">
+              <button type="button" class="seg-btn active" data-tmrw-type="subject">هدف لمادة</button>
+              <button type="button" class="seg-btn" data-tmrw-type="general">هدف خارج المادة</button>
+            </div>
+
+            <div id="tmrwSubjectsPickerWrap">
+              <div class="field-label" style="margin-bottom:6px;">اختر المادة أولاً:</div>
+              <div class="subjects-grid" id="tmrwSubjectsGrid"></div>
+            </div>
+
+            <input type="text" class="text-input" id="tmrwGoalInput" placeholder="اكتب الهدف الذي تريد إنجازه غداً..." />
+            <button type="button" class="btn btn-primary btn-full" id="addTmrwGoalBtn">+ إضافة إلى خطة الغد</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">قائمة الغد المخططة</h2>
+            <span class="card-meta" id="tmrwGoalsCount">0 أهداف</span>
+          </div>
+          <div id="tmrwGoalsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: الأسبوع -->
+      <section class="tab-panel" id="tab-week">
+        <div id="weekDeclineCardWrap" style="display:none;"></div>
+
+        <div class="card trend-card steady" id="weekTrendCard">
+          <div>
+            <div class="trend-badge" id="weekTrendBadge">استقرار →</div>
+            <div class="trend-desc" id="weekTrendDesc">سجّل يومين على الأقل لمقارنة تطورك الأسبوعي.</div>
+          </div>
+          <div class="trend-icon-box" id="weekTrendIcon" aria-hidden="true"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box highlight">
+            <div class="stat-val" id="weekTotalHours">0 د</div>
+            <div class="stat-lbl">مجموع الأسبوع</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="weekAvgDaily">0 د</div>
+            <div class="stat-lbl">متوسط اليوم</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="weekSuccessDays">0 / 7</div>
+            <div class="stat-lbl">أيام النجاح</div>
+          </div>
+        </div>
+
+        <!-- Phase 3.1: Weekly Streak Summary -->
+        <div class="week-streak-row" id="weekStreakRow" aria-label="إحصائيات سلسلة الالتزام"></div>
+
+        <button type="button" class="btn btn-secondary btn-full share-trigger-btn" id="openShareWeekBtn">
+          📤 مشاركة بطاقة إنجاز الأسبوع
+        </button>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">المخطط الأسبوعي (السبت — الجمعة)</h2>
+            <span class="card-meta">اضغط على أي يوم</span>
+          </div>
+
+          <div class="chart-wrap" id="weekChartWrap"></div>
+
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--success);"></span> نجحت</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--danger);"></span> لم أنجح</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--chart-neutral);"></span> لم يُحدد</span>
+          </div>
+
+          <div class="day-focus-bar" id="weekDayFocusBar"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">إنجاز الأهداف حسب المادة</h2>
+            <span class="card-meta" id="weekSubjectsCount">هذا الأسبوع</span>
+          </div>
+          <div id="weekSubjectBars"></div>
+        </div>
+
+        <!-- Hazem Store Gift Card -->
+        <div class="gift-card" aria-label="إهداء من حازم ستور">
+          <span class="gift-pill">إهداء من حازم ستور</span>
+          <div>
+            <h3 class="gift-title">حازم ستور</h3>
+            <p class="gift-desc">خدماتك الرقمية السريعة والموثوقة في مكان واحد</p>
+          </div>
+          <div class="service-tags">
+            <span class="service-tag">🎮 شحن الألعاب</span>
+            <span class="service-tag">🤖 اشتراكات الذكاء الاصطناعي</span>
+            <span class="service-tag">📱 تعبئة رصيد سيريتل و MTN</span>
+            <span class="service-tag">⚡ خدمات إلكترونية</span>
+          </div>
+          <div class="gift-phone-line">
+            <span style="color:var(--text-secondary);">للتواصل المباشر</span>
+            <span class="phone-ltr">+963993369150</span>
+          </div>
+          <div class="btn-row-2">
+            <a href="tel:+963993369150" class="btn btn-secondary">اتصال مباشر</a>
+            <a href="https://wa.me/963993369150" target="_blank" rel="noopener noreferrer" class="btn btn-primary">واتساب</a>
+          </div>
+        </div>
+
+        <!-- Suggestions Card -->
+        <div class="suggest-card" aria-label="اقتراحات وأفكار جديدة">
+          <div class="suggest-head-row">
+            <div class="suggest-icon-box" aria-hidden="true">💡</div>
+            <div>
+              <h3 class="gift-title">هل لديك اقتراحات أو أفكار جديدة؟</h3>
+            </div>
+          </div>
+          <p class="gift-desc">
+            تطبيقك يتطور بك! إذا كانت لديك فكرة أو ميزة جديدة تود إضافتها في التحديثات القادمة، يسعدنا سماعها.
+          </p>
+          <textarea class="notes-textarea" id="weekSuggestInput" style="min-height:74px;" placeholder="اكتب اقتراحك أو الميزة التي تتمناها هنا (اختياري)..."></textarea>
+          <div class="gift-phone-line">
+            <span style="color:var(--text-secondary);">للتواصل والمراسلة</span>
+            <span class="phone-ltr">+963993369150</span>
+          </div>
+          <div class="btn-row-2">
+            <button type="button" class="btn btn-primary" id="weekSendSuggestWaBtn">إرسال الاقتراح عبر واتساب</button>
+            <a href="tel:+963993369150" class="btn btn-secondary">اتصال مباشر</a>
+          </div>
+        </div>
+
+        <!-- Utilities & Backup -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">إدارة البيانات والتجربة</h2>
+          </div>
+          <div class="utils-grid">
+            <button type="button" class="util-btn cloud-accent full-span" id="utilCloudSyncBtn">☁️ الحساب السحابي والمزامنة الفورية</button>
+            <button type="button" class="util-btn" id="openBackupModalBtn">نسخ ولصق احتياطي</button>
+            <button type="button" class="util-btn" id="fillDemoBtn">تعبئة مثال تجريبي</button>
+            <button type="button" class="util-btn sim-warn" id="simDeclineBtn">محاكاة انخفاض طويل المدى (لتجربة التنبيه)</button>
+            <button type="button" class="util-btn danger full-span" id="clearAllBtn">مسح جميع البيانات</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <div>جميع الحقوق محفوظة لـ حازم ستور ©</div>
+        <div class="footer-row">
+          <a href="tel:+963993369150" class="footer-link phone-ltr">+963993369150</a>
+          <span>•</span>
+          <button type="button" class="footer-services-btn" id="openServicesModalBtn">خدماتنا</button>
+          <span>•</span>
+          <button type="button" class="footer-suggest-btn" id="openSuggestModalBtn">اقترح ميزة</button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button type="button" class="nav-btn active" data-tab="today">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 15 14"/>
+        </svg>
+        <span>اليوم</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="tomorrow">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <polyline points="9 15 11 17 15 13"/>
+        </svg>
+        <span>خطة الغد</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="week">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+          <polyline points="16 7 22 7 22 13"/>
+        </svg>
+        <span>الأسبوع</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal 1: Edit Time -->
+  <div class="modal-backdrop" id="editTimeModal" role="dialog" aria-modal="true" aria-labelledby="editTimeTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="editTimeTitle">تعديل الوقت</h3>
+        <button type="button" class="modal-close-btn" id="closeEditTimeBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="time-field-group">
+        <label class="field-label" for="editTimeInput" id="editTimeDesc">أدخل الوقت الجديد:</label>
+        <div class="time-input-row">
+          <input type="time" class="time-input" id="editTimeInput" />
+          <button type="button" class="now-sync-btn" id="editTimeNowBtn" title="ضبط على وقت الهاتف الآن">وقت الهاتف الآن ↻</button>
+        </div>
+      </div>
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-primary" id="saveEditTimeBtn">حفظ التعديل</button>
+        <button type="button" class="btn btn-secondary" id="cancelEditTimeBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Edit Planned Goal -->
+  <div class="modal-backdrop" id="editGoalModal" role="dialog" aria-modal="true" aria-labelledby="editGoalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="editGoalTitle">تعديل الهدف</h3>
+        <button type="button" class="modal-close-btn" id="closeEditGoalBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="segment-toggle">
+        <button type="button" class="seg-btn active" data-edit-type="subject">هدف لمادة</button>
+        <button type="button" class="seg-btn" data-edit-type="general">هدف خارج المادة</button>
+      </div>
+      <div id="editGoalSubjectsWrap">
+        <div class="field-label" style="margin-bottom:6px;">المادة:</div>
+        <div class="subjects-grid" id="editGoalSubjectsGrid"></div>
+      </div>
+      <input type="text" class="text-input" id="editGoalTextInput" placeholder="نص الهدف..." />
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-primary" id="saveEditGoalBtn">حفظ التعديل</button>
+        <button type="button" class="btn btn-secondary" id="cancelEditGoalBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Copy & Paste Backup/Restore -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-sheet" style="border-color: var(--accent-border);">
+      <div class="modal-head">
+        <div class="suggest-head-row">
+          <div class="suggest-icon-box" aria-hidden="true">📋</div>
+          <h3 class="modal-title" id="backupModalTitle">النسخ الاحتياطي والاستعادة (نص)</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeBackupModalBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="modal-desc" style="font-size:0.81rem;">
+        طريقة مضمونة 100% بدون أذونات ملفات: انسخ نص بياناتك واحفظه في الملاحظات أو الرسائل المحفوظة، وعند الحاجة الصقه هنا لاستعادته فوراً.
+      </p>
+      <button type="button" class="btn btn-secondary btn-full" id="copyBackupTextBtn">📋 نسخ النسخة الاحتياطية كنص</button>
+      <div class="time-field-group">
+        <label class="field-label" for="restoreBackupTextarea">استعادة البيانات بلصق النص:</label>
+        <textarea class="notes-textarea backup-textarea" id="restoreBackupTextarea" placeholder="الصق نص النسخة الاحتياطية هنا..."></textarea>
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="restoreBackupTextBtn">استعادة البيانات من النص</button>
+    </div>
+  </div>
+
+  <!-- Modal 4: Confirm Dialog -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="confirmTitle">تأكيد</h3>
+        <button type="button" class="modal-close-btn" id="closeConfirmBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="modal-desc" id="confirmMessage"></p>
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-primary" id="confirmOkBtn">متابعة</button>
+        <button type="button" class="btn btn-secondary" id="confirmCancelBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Hazem Store Services -->
+  <div class="modal-backdrop" id="servicesModal" role="dialog" aria-modal="true" aria-labelledby="servicesTitle">
+    <div class="modal-sheet" style="border-color: var(--accent-border);">
+      <div class="modal-head">
+        <span class="gift-pill">إهداء من حازم ستور</span>
+        <button type="button" class="modal-close-btn" id="closeServicesBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <div>
+        <h3 class="gift-title" id="servicesTitle">حازم ستور — خدماتنا الرقمية</h3>
+        <p class="gift-desc" style="margin-top:3px;">نوفر لك كافة الخدمات الإلكترونية بأعلى سرعة وموثوقية:</p>
+      </div>
+      <div class="service-tags">
+        <span class="service-tag">🎮 شحن الألعاب</span>
+        <span class="service-tag">🤖 اشتراكات الذكاء الاصطناعي</span>
+        <span class="service-tag">📱 تعبئة رصيد سيريتل و MTN</span>
+        <span class="service-tag">⚡ خدمات إلكترونية</span>
+      </div>
+      <div class="gift-phone-line">
+        <span style="color:var(--text-secondary);">رقم التواصل</span>
+        <span class="phone-ltr">+963993369150</span>
+      </div>
+      <div class="btn-row-2">
+        <a href="tel:+963993369150" class="btn btn-secondary">اتصال مباشر</a>
+        <a href="https://wa.me/963993369150" target="_blank" rel="noopener noreferrer" class="btn btn-primary">واتساب</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Suggestions -->
+  <div class="modal-backdrop" id="suggestModal" role="dialog" aria-modal="true" aria-labelledby="suggestModalTitle">
+    <div class="modal-sheet" style="border-color: var(--accent-border);">
+      <div class="modal-head">
+        <div class="suggest-head-row">
+          <div class="suggest-icon-box" aria-hidden="true">💡</div>
+          <h3 class="modal-title" id="suggestModalTitle">هل لديك اقتراحات أو أفكار جديدة؟</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeSuggestBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="modal-desc">
+        تطبيقك يتطور بك! إذا كانت لديك فكرة أو ميزة جديدة تود إضافتها في التحديثات القادمة، يسعدنا سماعها.
+      </p>
+      <textarea class="notes-textarea" id="modalSuggestInput" placeholder="اكتب فكرتك أو الميزة المقترحة هنا (اختياري)..."></textarea>
+      <div class="gift-phone-line">
+        <span style="color:var(--text-secondary);">للتواصل المباشر</span>
+        <span class="phone-ltr">+963993369150</span>
+      </div>
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-primary" id="modalSendSuggestWaBtn">إرسال عبر واتساب</button>
+        <a href="tel:+963993369150" class="btn btn-secondary">اتصال مباشر</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Welcome & Optional Nickname -->
+  <div class="modal-backdrop" id="welcomeNameModal" role="dialog" aria-modal="true" aria-labelledby="welcomeNameTitle">
+    <div class="modal-sheet" style="border-color: var(--accent-border);">
+      <div class="modal-head">
+        <div class="suggest-head-row">
+          <div class="suggest-icon-box" aria-hidden="true">👋</div>
+          <h3 class="modal-title" id="welcomeNameTitle">أهلاً بك في تطبيقك الدراسي!</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeWelcomeNameBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="modal-desc">
+        كيف تحب أن نناديك داخل التطبيق؟ (اسم مستعار اختياري يُستخدم لتحفيزك يومياً في شريط «همّة اليوم»).
+      </p>
+      <input type="text" class="text-input" id="welcomeNameInput" maxlength="30" placeholder="مثلاً: حازم، أبو علي، سارة..." />
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-primary" id="saveWelcomeNameBtn">حفظ والبدء ✨</button>
+        <button type="button" class="btn btn-secondary" id="skipWelcomeNameBtn">تخطي الآن</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-full" id="welcomeOpenCloudBtn" style="font-size:0.8rem;">
+        ☁️ ربط حساب سحابي برقم الهاتف (أو استعادة بياناتك)
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal 8: Exam Countdown Date Picker -->
+  <div class="modal-backdrop" id="examDateModal" role="dialog" aria-modal="true" aria-labelledby="examDateModalTitle">
+    <div class="modal-sheet" style="border-color: var(--accent-border);">
+      <div class="modal-head">
+        <div class="suggest-head-row">
+          <div class="suggest-icon-box" aria-hidden="true">⏳</div>
+          <h3 class="modal-title" id="examDateModalTitle">تحديد موعد أول امتحان</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeExamDateBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="modal-desc" style="font-size:0.82rem;">
+        اختر تاريخ أول امتحان ليظهر لك عدّاد هادئ يحسب الأيام المتبقية يومياً في صفحة «اليوم».
+      </p>
+      <div class="time-field-group">
+        <label class="field-label" for="examLabelInput">اسم الامتحان (اختياري):</label>
+        <input type="text" class="text-input" id="examLabelInput" maxlength="35" placeholder="مثلاً: أول امتحان بكالوريا / تاسع" />
+      </div>
+      <div class="time-field-group">
+        <label class="field-label" for="examDateInput">تاريخ أول امتحان:</label>
+        <input type="date" class="time-input" id="examDateInput" />
+      </div>
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-primary" id="saveExamDateBtn">حفظ الموعد ✓</button>
+        <button type="button" class="btn btn-secondary" id="cancelExamDateBtn">إلغاء</button>
+      </div>
+      <button type="button" class="btn btn-danger-soft btn-full" id="clearExamDateBtn" style="display:none;">إزالة العدّاد التنازلي</button>
+    </div>
+  </div>
+
+  <!-- Modal 9: Achievement Share Card -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-sheet share-modal-sheet" style="border-color: var(--accent-border);">
+      <div class="modal-head">
+        <div class="suggest-head-row">
+          <div class="suggest-icon-box" aria-hidden="true">🏅</div>
+          <h3 class="modal-title" id="shareModalTitle">بطاقة مشاركة الإنجاز</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeShareModalBtn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="segment-toggle" role="tablist" aria-label="نطاق البطاقة">
+        <button type="button" class="seg-btn active" id="shareScopeDayBtn" data-share-scope="day">إنجاز اليوم</button>
+        <button type="button" class="seg-btn" id="shareScopeWeekBtn" data-share-scope="week">إنجاز الأسبوع</button>
+      </div>
+
+      <div id="shareCardPreviewHost"></div>
+
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-primary" id="shareWhatsAppBtn">مشاركة عبر واتساب</button>
+        <button type="button" class="btn btn-secondary" id="copyShareTextBtn">📋 نسخ النص</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-full" id="openCleanShareBtn">
+        📸 وضع التصوير النظيف (لحالة واتساب)
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal 10: Hybrid Cloud Account (Phone + Quick PIN) -->
+  <div class="modal-backdrop" id="cloudAuthModal" role="dialog" aria-modal="true" aria-labelledby="cloudAuthTitle">
+    <div class="modal-sheet" style="border-color: var(--accent-border);">
+      <div class="modal-head">
+        <div class="suggest-head-row">
+          <div class="suggest-icon-box" aria-hidden="true">☁️</div>
+          <h3 class="modal-title" id="cloudAuthTitle">الحساب السحابي (حفظ واستعادة تلقائية)</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCloudAuthBtn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div id="cloudAuthFormWrap" class="cloud-modal-body">
+        <p class="modal-desc" style="font-size:0.81rem;">
+          اربط تطبيقك برقم هاتفك ورمز سري بسيط (مثلاً 4 أرقام) ليُحفظ جدولك وساعاتك تلقائياً في السحابة وتستعيدها فوراً لو غيّرت هاتفك.
+        </p>
+
+        <div class="cloud-err-box" id="cloudAuthError" style="display:none;"></div>
+
+        <div class="time-field-group">
+          <label class="field-label" for="cloudPhoneInput">رقم الهاتف:</label>
+          <input type="tel" class="text-input phone-ltr" id="cloudPhoneInput" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx" />
+        </div>
+
+        <div class="time-field-group">
+          <label class="field-label" for="cloudPinInput">رمز سري سريع (4 أرقام أو كلمة سر قصيرة):</label>
+          <div class="time-input-row">
+            <input type="password" class="text-input phone-ltr" id="cloudPinInput" minlength="4" maxlength="20" placeholder="مثلاً: 1234" />
+            <button type="button" class="now-sync-btn" id="toggleCloudPinBtn">إظهار</button>
+          </div>
+        </div>
+
+        <div class="time-field-group">
+          <label class="field-label" for="cloudNickInput">الاسم المستعار (اختياري):</label>
+          <input type="text" class="text-input" id="cloudNickInput" maxlength="30" placeholder="مثلاً: حازم، سارة..." />
+        </div>
+
+        <button type="button" class="btn btn-primary btn-full" id="submitCloudAuthBtn">حفظ / تسجيل الدخول السحابي ☁️</button>
+        <p class="cloud-hint-note">
+          إذا كان رقمك جديداً سيُنشأ الحساب فوراً، وإذا كان مسجّلاً مسبقاً ستُستعاد بياناتك السحابية تلقائياً. في حال نسيان الرمز تواصل معنا عبر واتساب لإعادة ضبطه.
+        </p>
+      </div>
+
+      <div id="cloudLinkedInfoWrap" class="cloud-modal-body" style="display:none;">
+        <div class="cloud-linked-card">
+          <div class="cloud-linked-row">
+            <span style="color:var(--text-secondary);">الرقم المرتبط</span>
+            <span class="phone-ltr" id="cloudLinkedPhoneText" style="font-weight:800; color:var(--accent-bright);"></span>
+          </div>
+          <div class="cloud-linked-row">
+            <span style="color:var(--text-secondary);">حالة المزامنة</span>
+            <span id="cloudLinkedSyncText" style="font-weight:800;"></span>
+          </div>
+        </div>
+        <p class="modal-desc" style="font-size:0.8rem;">
+          بياناتك تُحفظ محلياً فوراً حتى بدون إنترنت، وتُرفع تلقائياً للسحابة بمجرد توفر الاتصال.
+        </p>
+        <div class="btn-row-2">
+          <button type="button" class="btn btn-primary" id="cloudModalSyncNowBtn">مزامنة الآن ↻</button>
+          <button type="button" class="btn btn-danger-soft" id="cloudLogoutBtn">تسجيل خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Clean Screenshot Mode for Achievement Card -->
+  <div class="share-clean-overlay" id="shareCleanOverlay" role="dialog" aria-modal="true" aria-label="معاينة بطاقة الإنجاز للتصوير">
+    <div class="share-clean-stage" id="shareCleanStage"></div>
+    <div class="share-clean-hint" id="shareCleanHint">التقط لقطة شاشة الآن • اضغط في أي مكان للعودة</div>
+  </div>
+
+  <!-- Modular App Scripts (Load Order Matters) -->
+  <script src="./config.js"></script>
+  <script src="./storage.js"></script>
+  <script src="./analytics.js"></script>
+  <script src="./ui.js"></script>
+  <script src="./cloud-sync.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

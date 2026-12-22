@@ -1,0 +1,19 @@
+{
+  "name": "هل أنت راضٍ عن دراستك؟ — حازم ستور",
+  "short_name": "دراستك؟",
+  "description": "تطبيق تنظيم ساعات وأهداف الدراسة لطلاب البكالوريا (علمي وأدبي) مع مزامنة سحابية.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1914",
+  "theme_color": "#0b1914",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
